@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Processos Concluídos e em Andamento - 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            height: 40vh;
+            width: 100%;
+        }
+        .lilac-text { color: #A78BFA; } /* Cor Lilás */
+        .violet-text { color: #7C3AED; } /* Cor Violeta */
+    </style>
+</head>
+<body class="text-black-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold violet-text">Painel Processos Concluídos e em Andamento - 2025</h1>
+            <p class="text-black-600 mt-2 max-w-3xl mx-auto">
+                Análise interativa dos processos da SEDUR, com dados até o 3º Trimestre de 2025, extraídos da plataforma SIS-SEDUR (Relatório Trimestral)</p>
+            </p>Os dados sobre Processos em Andamento se referem até 03 de Outubro de 2025</p> 
+        </header>
+
+        <section class="bg-white p-6 rounded-2xl shadow-lg mb-8">
+            <h2 class="text-xl font-bold violet-text mb-4">Filtros de Análise</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="setor-select" class="font-semibold text-black-700">Selecione o Setor:</label>
+                    <select id="setor-select" class="block w-full mt-1 p-3 border border-black-300 rounded-lg shadow-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition">
+                        <option value="todos">Todos os Setores</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="assunto-select" class="font-semibold text-black-700">Selecione o Assunto:</label>
+                    <select id="assunto-select" class="block w-full mt-1 p-3 border border-black-300 rounded-lg shadow-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition">
+                        <option value="todos">Todos os Assuntos</option>
+                    </select>
+                </div>
+            </div>
+             <footer class="text-right text-xs text-black-500 italic mt-6">
+                Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+            </footer>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-lg mb-8">
+            <h2 class="text-xl font-bold violet-text mb-4">Indicadores Gerais</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-black-50 p-6 rounded-xl text-center">
+                    <h3 class="text-lg font-bold lilac-text">Total Geral de Processos</h3>
+                    <p id="total-geral" class="text-4xl font-bold text-black-900 mt-2">0</p>
+                </div>
+                <div class="bg-black-50 p-6 rounded-xl text-center">
+                    <h3 class="text-lg font-bold lilac-text">Total Concluído (T1-T3)</h3>
+                    <p id="total-concluidos" class="text-4xl font-bold text-green-600 mt-2">0</p>
+                </div>
+                <div class="bg-black-50 p-6 rounded-xl text-center">
+                    <h3 class="text-lg font-bold lilac-text">Total em Andamento</h3>
+                    <p id="total-andamento" class="text-4xl font-bold text-amber-600 mt-2">0</p>
+                </div>
+            </div>
+            <footer class="text-right text-xs text-black-500 italic mt-6">
+                Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+            </footer>
+        </section>
+        
+        <section id="charts-section-overview" class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-xl font-bold violet-text mb-4 text-center">Status Geral dos Processos</h2>
+                <div class="chart-container">
+                    <canvas id="statusGeralChart"></canvas>
+                </div>
+                <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-xl font-bold violet-text mb-4 text-center">Processos por Setor</h2>
+                <div class="chart-container">
+                    <canvas id="processosPorSetorChart"></canvas>
+                </div>
+                 <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-lg mb-8">
+            <h2 class="text-xl font-bold violet-text mb-4">Análise de Desempenho (Processos Concluídos)</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-black-50 p-6 rounded-xl text-center">
+                    <h3 class="text-lg font-bold lilac-text">Média por Trimestre</h3>
+                    <p id="media-trimestre" class="text-4xl font-bold text-black-900 mt-2">0</p>
+                </div>
+                 <div class="bg-black-50 p-6 rounded-xl text-center">
+                    <h3 class="text-lg font-bold lilac-text">Variação T2 vs T1</h3>
+                    <p id="variacao-t2t1" class="text-4xl font-bold text-black-900 mt-2">0%</p>
+                </div>
+                <div class="bg-black-50 p-6 rounded-xl text-center">
+                    <h3 class="text-lg font-bold lilac-text">Variação T3 vs T2</h3>
+                    <p id="variacao-t3t2" class="text-4xl font-bold text-black-900 mt-2">0%</p>
+                </div>
+            </div>
+            <footer class="text-right text-xs text-black-500 italic mt-6">
+                Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+            </footer>
+        </section>
+
+        <section id="charts-section-concluidos" class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+             <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-xl font-bold violet-text mb-4 text-center">Evolução Trimestral (Concluídos)</h2>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+                <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg" id="top-assuntos-concluidos-container">
+                <h2 id="top-assuntos-concluidos-title" class="text-xl font-bold violet-text mb-4 text-center">Top 5 Assuntos (Concluídos)</h2>
+                <div class="chart-container">
+                    <canvas id="topAssuntosChart"></canvas>
+                </div>
+                 <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+        </section>
+
+        <section id="multi-assunto-charts" class="mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 id="top-andamento-title" class="text-xl font-bold violet-text mb-4 text-center">Top 10 Assuntos com Processos em Andamento até 03/10/2025</h2>
+                <div class="chart-container">
+                    <canvas id="topAndamentoChart"></canvas>
+                </div>
+                <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+        </section>
+
+        <section id="single-assunto-charts" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-xl font-bold violet-text mb-4 text-center">Análise Detalhada do Processo</h2>
+                <div class="chart-container">
+                    <canvas id="processoDetalhadoChart"></canvas>
+                </div>
+                 <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-xl font-bold violet-text mb-4 text-center">Representatividade no Setor</h2>
+                <div class="chart-container">
+                    <canvas id="processoVsSetorChart"></canvas>
+                </div>
+                 <footer class="text-right text-xs text-black-500 italic mt-6">
+                    Infográfico elaborado pela Coordenadoria de Planejamento e Projetos – (CPP) / SEDUR (PMC)
+                </footer>
+            </div>
+        </section>
+        
+        <footer class="mt-12 text-center text-black-700">
+             <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h3 class="font-bold text-lg violet-text">REALIZAÇÃO:</h3>
+                <p class="mt-2">Coordenadoria de Planejamento e Projetos (CPP)</p>
+                <p>Diretoria de Urbanismo (DIRURB)</p>
+                <p>Secretaria de Desenvolvimento Urbano e Meio Ambiente (SEDUR) / PMC</p>
+                <p>Elaborado em 03 de Outubro de 2025</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        const processData = [
+            { setor: 'CLA', assunto: 'ALTERAÇÃO DE RAZÃO SOCIAL', t1: 0, t2: 1, t3: 0, emAndamento: 0 },
+            { setor: 'CLU', assunto: 'ALTERAÇÃO DE TAC', t1: 0, t2: 0, t3: 1, emAndamento: 9 },
+            { setor: 'CLU', assunto: 'ALVARÁ DE CONCLUSÃO DE OBRAS (INFRAESTRUTURA)', t1: 0, t2: 0, t3: 0, emAndamento: 2 },
+            { setor: 'CLU', assunto: 'ALVARÁ DE HABITE-SE', t1: 53, t2: 114, t3: 70, emAndamento: 215 },
+            { setor: 'CLU', assunto: 'ALVARÁ DE HABITE-SE DE REGULARIZAÇÃO', t1: 9, t2: 14, t3: 20, emAndamento: 115 },
+            { setor: 'CLA', assunto: 'ANÁLISE DE ORIENTAÇÃO PRÉVIA DE EMPREENDIMENTOS (AOP)', t1: 0, t2: 0, t3: 0, emAndamento: 12 },
+            { setor: 'CLA', assunto: 'ATENDIMENTO/ PRORROGAÇÃO/ REVISÃO DE CONDICIONANTES', t1: 16, t2: 7, t3: 26, emAndamento: 88 },
+            { setor: 'CLU', assunto: 'AUTENTICAÇÃO DE PLANTAS', t1: 0, t2: 0, t3: 0, emAndamento: 5 },
+            { setor: 'CLA', assunto: 'AUTORIZAÇÃO', t1: 0, t2: 2, t3: 1, emAndamento: 1 },
+            { setor: 'CLA', assunto: 'AUTORIZAÇÃO AMBIENTAL', t1: 1, t2: 0, t3: 1, emAndamento: 4 },
+            { setor: 'GELAP', assunto: 'AUTORIZAÇÃO PARA IMPLANTAÇÃO DE GALHARDETE, ESTANDARTE, SIMILARES E MURO', t1: 0, t2: 0, t3: 0, emAndamento: 1 },
+            { setor: 'GELAP', assunto: 'AUTORIZAÇÃO PARA IMPLANTAÇÃO DE LETREIRO, TOLDO, TAPUME, PROTETOR DE OBRAS E EQUIPAMENTOS AMBULANTES', t1: 7, t2: 5, t3: 3, emAndamento: 3 },
+            { setor: 'GELAP', assunto: 'AUTORIZAÇÃO PARA IMPLANTAÇÃO DE OUTDOOR, PAÍNEL, TOTEM E EMPENA', t1: 6, t2: 5, t3: 6, emAndamento: 4 },
+            { setor: 'CLU', assunto: 'AUTORIZAÇÃO PARA LIBERAÇÃO DE LOTES / UNIDADES CAUCIONADAS', t1: 0, t2: 2, t3: 0, emAndamento: 3 },
+            { setor: 'CPA', assunto: 'AUTORIZAÇÃO PARA PODA OU CORTE DE ARVORES', t1: 20, t2: 21, t3: 28, emAndamento: 43 },
+            { setor: 'CLA', assunto: 'AUTORIZAÇÃO PARA SUPRESSÃO DE VEGETAÇÃO (ASV)', t1: 1, t2: 1, t3: 1, emAndamento: 13 },
+            { setor: 'CLA', assunto: 'BAIXA DE LICENÇA AMBIENTAL', t1: 0, t2: 0, t3: 0, emAndamento: 2 },
+            { setor: 'CLA', assunto: 'CERTIDÃO AMBIENTAL', t1: 5, t2: 6, t3: 1, emAndamento: 13 },
+            { setor: 'CLU', assunto: 'CERTIDÃO DE DEMOLIÇÃO', t1: 2, t2: 5, t3: 3, emAndamento: 6 },
+            { setor: 'CLU', assunto: 'CERTIDÃO DE EDIFICAÇÃO', t1: 1, t2: 1, t3: 0, emAndamento: 8 },
+            { setor: 'CIM', assunto: 'CERTIDÃO DE INFORMAÇÃO DE ÁREA', t1: 13, t2: 6, t3: 12, emAndamento: 5 },
+            { setor: 'SEHAB', assunto: 'Certidão Narrativa', t1: 0, t2: 0, t3: 0, emAndamento: 5 },
+            { setor: 'CPP', assunto: 'CONSULTA PRÉVIA', t1: 33, t2: 56, t3: 56, emAndamento: 33 },
+            { setor: 'CIM', assunto: 'CÓPIA DE PLANTA DE PARCELAMENTO APROVADO', t1: 0, t2: 0, t3: 0, emAndamento: 1 },
+            { setor: 'CIM', assunto: 'DECLARAÇÃO DE ENDEREÇO DO IMÓVEL', t1: 17, t2: 18, t3: 17, emAndamento: 1 },
+            { setor: 'CLA', assunto: 'INEXIGIBILIDADE DE LICENCIAMENTO AMBIENTAL', t1: 10, t2: 19, t3: 52, emAndamento: 46 },
+            { setor: 'CLA', assunto: 'LICENÇA AMBIENTAL DE ALTERAÇÃO (LAA)', t1: 0, t2: 0, t3: 3, emAndamento: 1 },
+            { setor: 'CLA', assunto: 'LICENÇA AMBIENTAL DE OPERAÇÃO (LAO)', t1: 2, t2: 0, t3: 1, emAndamento: 0 },
+            { setor: 'CLA', assunto: 'LICENÇA AMBIENTAL PRÉVIA (LAP)', t1: 1, t2: 0, t3: 0, emAndamento: 1 },
+            { setor: 'CLA', assunto: 'LICENÇA AMBIENTAL SIMPLIFICADA (LAS)', t1: 17, t2: 28, t3: 20, emAndamento: 50 },
+            { setor: 'CLA', assunto: 'LICENÇA ESPECÍFICA PARA EXPLORAÇÃO DE SUBSTÂNCIAS MINERAIS', t1: 0, t2: 0, t3: 2, emAndamento: 2 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA AMEMBRAMENTO', t1: 4, t2: 3, t3: 6, emAndamento: 27 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA AMPLIAÇÃO E/OU REFORMA DO IMÓVEL', t1: 8, t2: 24, t3: 23, emAndamento: 85 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA CONSTRUÇÃO DE EDIFICAÇÃO PLURIRESIDENCIAL', t1: 1, t2: 0, t3: 8, emAndamento: 52 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA CONSTRUÇÃO DE EDIFICAÇÃO UNIRESIDENCIAL', t1: 86, t2: 94, t3: 116, emAndamento: 179 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA CONSTRUÇÃO DE ESTABELECIMENTOS NÃO RESIDENCIAIS', t1: 5, t2: 1, t3: 8, emAndamento: 56 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA CONSTRUÇÃO DE MURO/GRADIL/CONTENÇÃO', t1: 0, t2: 1, t3: 3, emAndamento: 30 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA CONSTRUÇÃO DE URBANIZAÇÃO INTEGRADA / REURBANIZAÇÃO INTEGRADA', t1: 0, t2: 0, t3: 1, emAndamento: 7 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA DEMOLIÇÃO', t1: 6, t2: 11, t3: 3, emAndamento: 13 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA DESMEMBRAMENTO / DESDOBRO', t1: 1, t2: 4, t3: 6, emAndamento: 58 },
+            { setor: 'GELAP', assunto: 'LICENÇA PARA FUNCIONAMENTO DE PARQUES DE DIVERSÕES E CIRCO', t1: 1, t2: 0, t3: 0, emAndamento: 4 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA IMPLANTAÇÃO DE CONDOMÍNIO DE LOTES', t1: 1, t2: 0, t3: 1, emAndamento: 7 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA IMPLANTAÇÃO DE TAPUME', t1: 0, t2: 0, t3: 0, emAndamento: 2 },
+            { setor: 'GELAP', assunto: 'LICENÇA PARA INSTALAÇÃO EQUIPAMENTO FIXO EM LOGRADOURO PÚBLICO', t1: 0, t2: 0, t3: 39, emAndamento: 12 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA LOTEAMENTO / RELOTEAMENTO', t1: 0, t2: 0, t3: 0, emAndamento: 7 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA OBRAS DE INFRAESTRUTURA', t1: 3, t2: 3, t3: 7, emAndamento: 28 },
+            { setor: 'GELAP', assunto: 'LICENÇA PARA REALIZAÇÃO DE EVENTOS EM ÁREA PRIVADA', t1: 2, t2: 1, t3: 1, emAndamento: 25 },
+            { setor: 'GELAP', assunto: 'LICENÇA PARA REALIZAÇÃO DE EVENTOS EM ÁREA PÚBLICA', t1: 3, t2: 0, t3: 1, emAndamento: 48 },
+            { setor: 'GELAP', assunto: 'LICENÇA PARA REALIZAÇÃO DE EVENTOS REFERENTES A DIVULGAÇÃO COMERCIAL', t1: 0, t2: 0, t3: 1, emAndamento: 4 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA REMEMBRAMENTO', t1: 5, t2: 3, t3: 2, emAndamento: 18 },
+            { setor: 'CLU', assunto: 'LICENÇA PARA REPAROS GERAIS', t1: 0, t2: 2, t3: 2, emAndamento: 6 },
+            { setor: 'CLA', assunto: 'LICENÇA PARA TERRAPLANAGEM', t1: 11, t2: 10, t3: 11, emAndamento: 24 },
+            { setor: 'CLU', assunto: 'LOTEAMENTO DE INTERESSE SOCIAL', t1: 0, t2: 0, t3: 0, emAndamento: 1 },
+            { setor: 'CLU', assunto: 'MODIFICAÇÃO DO PROJETO', t1: 5, t2: 8, t3: 6, emAndamento: 20 },
+            { setor: 'CLU', assunto: 'OUTROS SERVIÇOS (CLU)', t1: 1, t2: 0, t3: 8, emAndamento: 49 },
+            { setor: 'CLA', assunto: 'OUTROS SERVIÇOS (CLA)', t1: 2, t2: 2, t3: 4, emAndamento: 37 },
+            { setor: 'SUOFIS', assunto: 'Processo Fiscal (SUOFIS)', t1: 1, t2: 0, t3: 0, emAndamento: 1072 },
+            { setor: 'DIROP', assunto: 'Processo Fiscal (DIROP)', t1: 0, t2: 0, t3: 0, emAndamento: 8 },
+            { setor: 'CLA', assunto: 'PRORROGAÇÃO DE LICENÇA/ AUTORIZAÇÃO', t1: 1, t2: 0, t3: 1, emAndamento: 0 },
+            { setor: 'CLU', assunto: 'RECONSIDERAÇÃO DE DE PA PARECER/ PROCESSO', t1: 1, t2: 0, t3: 0, emAndamento: 5 },
+            { setor: 'CLU', assunto: 'RECONSIDERAÇÃO DE PARECER/ PROCESSO (CLU)', t1: 0, t2: 2, t3: 3, emAndamento: 7 },
+            { setor: 'GELAP', assunto: 'RECONSIDERAÇÃO DE PARECER/ PROCESSO (GELAP 1)', t1: 1, t2: 1, t3: 0, emAndamento: 0 },
+            { setor: 'GELAP', assunto: 'RECONSIDERAÇÃO DE PARECER/ PROCESSO (GELAP 2)', t1: 0, t2: 0, t3: 0, emAndamento: 1 },
+            { setor: 'CLA', assunto: 'RECONSIDERAÇÃO DE PARECER/ PROCESSO (CLA)', t1: 0, t2: 1, t3: 0, emAndamento: 3 },
+            { setor: 'COGEFIN', assunto: 'RECONSIDERAÇÃO DE PARECER/ PROCESSO (COGEFIN)', t1: 0, t2: 0, t3: 0, emAndamento: 6 },
+            { setor: 'CPP', assunto: 'RECONSIDERAÇÃO DE PARECER/ PROCESSO (CPP)', t1: 0, t2: 0, t3: 0, emAndamento: 7 },
+            { setor: 'CLA', assunto: 'RENOVAÇÃO DE LICENÇA AMBIENTAL (RLA)', t1: 3, t2: 4, t3: 6, emAndamento: 34 },
+            { setor: 'CLU', assunto: 'RENOVAÇÃO DE LICENÇA DE CONSTRUÇÃO', t1: 0, t2: 2, t3: 0, emAndamento: 5 },
+            { setor: 'GELAP', assunto: 'RENOVAÇÃO DE LICENÇA PARA INSTALAÇÃO EQUIPAMENTO FIXO EM LOGRADOURO PÚBLICO', t1: 2, t2: 5, t3: 3, emAndamento: 16 },
+            { setor: 'GELAP', assunto: 'RENOVAÇÃO DO ALVARÁ DE PUBLICIDADE', t1: 41, t2: 37, t3: 8, emAndamento: 12 },
+            { setor: 'CIM', assunto: 'SOLICITAÇÃO DE CÓPIA DE PROCESSO PARCIAL', t1: 0, t2: 0, t3: 0, emAndamento: 18 },
+            { setor: 'CIM', assunto: 'SOLICITAÇÃO DE CÓPIA DE PROCESSO TOTAL', t1: 0, t2: 0, t3: 0, emAndamento: 23 },
+            { setor: 'CLU', assunto: 'TERMO DE RECONHECIMENTO DE EDIFICAÇÃO CONCLUÍDA-TREC', t1: 18, t2: 29, t3: 52, emAndamento: 150 },
+            { setor: 'CLA', assunto: 'TRANSFERENCIA DA TITULARIDADE', t1: 1, t2: 0, t3: 1, emAndamento: 2 },
+            { setor: 'CLU', assunto: 'TRANSFERÊNCIA DE TITULARIDADE DE ALVARÁ', t1: 1, t2: 0, t3: 0, emAndamento: 2 },
+            { setor: 'CLU', assunto: 'TRANSFERÊNCIA OU CANCELAMENTO DE RESPONSÁVEL TÉCNICO', t1: 2, t2: 1, t3: 5, emAndamento: 9 },
+        ];
+
+        let trendChart, topAssuntosChart, statusGeralChart, processosPorSetorChart, topAndamentoChart, processoDetalhadoChart, processoVsSetorChart;
+        const chartColors = ['#8B5CF6', '#10B981', '#F97316', '#3B82F6', '#EF4444', '#FBBF24', '#EC4899', '#6366F1'];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const setorSelect = document.getElementById('setor-select');
+            const assuntoSelect = document.getElementById('assunto-select');
+
+            const setores = [...new Set(processData.map(item => item.setor))].sort();
+            setores.forEach(setor => {
+                const option = document.createElement('option');
+                option.value = setor; option.textContent = setor;
+                setorSelect.appendChild(option);
+            });
+
+            setorSelect.addEventListener('change', () => {
+                populateAssuntoSelect(setorSelect.value);
+                updateDashboard(setorSelect.value, 'todos');
+            });
+            assuntoSelect.addEventListener('change', () => updateDashboard(setorSelect.value, assuntoSelect.value));
+            
+            populateAssuntoSelect('todos');
+            initializeCharts();
+            updateDashboard('todos', 'todos');
+        });
+
+        function populateAssuntoSelect(selectedSetor) {
+            const assuntoSelect = document.getElementById('assunto-select');
+            assuntoSelect.innerHTML = '<option value="todos">Todos os Assuntos</option>';
+            let dataToShow = processData;
+            if(selectedSetor !== 'todos') {
+                dataToShow = processData.filter(p => p.setor === selectedSetor);
+            }
+            dataToShow.sort((a,b) => a.assunto.localeCompare(b.assunto)).forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.assunto; option.textContent = item.assunto;
+                assuntoSelect.appendChild(option);
+            });
+        }
+
+        function initializeCharts() {
+            const tooltipCallback = (context) => {
+                let label = context.dataset.label || context.label || '';
+                if (label) { label += ': '; }
+                label += context.formattedValue;
+                const total = context.chart.data.datasets.flatMap(ds => ds.data).reduce((acc, val) => acc + val, 0);
+                if (total > 0 && context.dataset.data.length === context.chart.data.labels.length) {
+                    const value = context.parsed;
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    label += ` (${percentage}%)`;
+                }
+                return label;
+            };
+
+            const statusGeralCtx = document.getElementById('statusGeralChart').getContext('2d');
+            statusGeralChart = new Chart(statusGeralCtx, { type: 'doughnut', data: { labels: ['Concluídos', 'Em Andamento'], datasets: [{ data: [], backgroundColor: ['#22C55E', '#F59E0B'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: tooltipCallback } } } } });
+            const processosPorSetorCtx = document.getElementById('processosPorSetorChart').getContext('2d');
+            processosPorSetorChart = new Chart(processosPorSetorCtx, { type: 'bar', data: { labels: [], datasets: [ { label: 'Concluídos', data: [], backgroundColor: '#22C55E' }, { label: 'Em Andamento', data: [], backgroundColor: '#F59E0B' } ]}, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } }, plugins: { legend: { position: 'bottom' } } } });
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(trendCtx, { type: 'line', data: { labels: ['1º Trimestre', '2º Trimestre', '3º Trimestre'], datasets: [{ label: 'Concluídos', data: [], borderColor: '#7C3AED', backgroundColor: 'rgba(124, 58, 237, 0.1)', fill: true, tension: 0.1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+            const topAssuntosCtx = document.getElementById('topAssuntosChart').getContext('2d');
+            topAssuntosChart = new Chart(topAssuntosCtx, { type: 'bar', data: { labels: [], datasets: [{ label: 'Total Concluído', data: [], backgroundColor: chartColors }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+            const topAndamentoCtx = document.getElementById('topAndamentoChart').getContext('2d');
+            topAndamentoChart = new Chart(topAndamentoCtx, { type: 'bar', data: { labels: [], datasets: [{ label: 'Em Andamento', data: [], backgroundColor: chartColors.slice().reverse() }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+
+            const processoDetalhadoCtx = document.getElementById('processoDetalhadoChart').getContext('2d');
+            processoDetalhadoChart = new Chart(processoDetalhadoCtx, { type: 'bar', data: { labels: ['1º Trim.', '2º Trim.', '3º Trim.', 'Em Andamento'], datasets: [{ label: 'Volume', data: [], backgroundColor: ['#8B5CF6', '#10B981', '#F97316', '#F59E0B'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+            const processoVsSetorCtx = document.getElementById('processoVsSetorChart').getContext('2d');
+            processoVsSetorChart = new Chart(processoVsSetorCtx, { type: 'doughnut', data: { labels: [], datasets: [{ data: [], backgroundColor: ['#7C3AED', '#E5E7EB']}] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: tooltipCallback } } } } });
+        }
+
+        function updateDashboard(selectedSetor, selectedAssunto) {
+            const multiAssuntoContainer = document.getElementById('multi-assunto-charts');
+            const topAssuntosContainer = document.getElementById('top-assuntos-concluidos-container');
+            const singleAssuntoContainer = document.getElementById('single-assunto-charts');
+
+            if (selectedAssunto === 'todos') {
+                multiAssuntoContainer.classList.remove('hidden');
+                topAssuntosContainer.classList.remove('hidden');
+                singleAssuntoContainer.classList.add('hidden');
+            } else {
+                multiAssuntoContainer.classList.add('hidden');
+                topAssuntosContainer.classList.add('hidden');
+                singleAssuntoContainer.classList.remove('hidden');
+                singleAssuntoContainer.classList.add('grid');
+            }
+
+            let filteredData = processData;
+            if (selectedSetor !== 'todos') filteredData = filteredData.filter(p => p.setor === selectedSetor);
+            if (selectedAssunto !== 'todos') filteredData = filteredData.filter(p => p.assunto === selectedAssunto);
+
+            const { t1, t2, t3, emAndamento } = filteredData.reduce((acc, item) => ({ 
+                t1: acc.t1 + item.t1, t2: acc.t2 + item.t2, t3: acc.t3 + item.t3, emAndamento: acc.emAndamento + item.emAndamento 
+            }), { t1: 0, t2: 0, t3: 0, emAndamento: 0 });
+            
+            const totalConcluidos = t1 + t2 + t3;
+            
+            document.getElementById('total-geral').textContent = totalConcluidos + emAndamento;
+            document.getElementById('total-concluidos').textContent = totalConcluidos;
+            document.getElementById('total-andamento').textContent = emAndamento;
+            
+            document.getElementById('media-trimestre').textContent = (totalConcluidos / 3).toFixed(1);
+            const varT2T1 = t1 > 0 ? (((t2 - t1) / t1) * 100).toFixed(1) : (t2 > 0 ? 100 : 0);
+            const varT3T2 = t2 > 0 ? (((t3 - t2) / t2) * 100).toFixed(1) : (t3 > 0 ? 100 : 0);
+            const t2t1El = document.getElementById('variacao-t2t1');
+            const t3t2El = document.getElementById('variacao-t3t2');
+            t2t1El.textContent = `${varT2T1}%`;
+            t2t1El.className = `text-4xl font-bold mt-2 ${varT2T1 >= 0 ? 'text-green-600' : 'text-red-600'}`;
+            t3t2El.textContent = `${varT3T2}%`;
+            t3t2El.className = `text-4xl font-bold mt-2 ${varT3T2 >= 0 ? 'text-green-600' : 'text-red-600'}`;
+            
+            statusGeralChart.data.datasets[0].data = [totalConcluidos, emAndamento];
+            statusGeralChart.update();
+            
+            const dataPorSetor = processData.reduce((acc, item) => {
+                if (!acc[item.setor]) acc[item.setor] = { concluidos: 0, emAndamento: 0 };
+                acc[item.setor].concluidos += item.t1 + item.t2 + item.t3;
+                acc[item.setor].emAndamento += item.emAndamento;
+                return acc;
+            }, {});
+            const sortedSetores = Object.keys(dataPorSetor).sort((a,b) => (dataPorSetor[b].concluidos + dataPorSetor[b].emAndamento) - (dataPorSetor[a].concluidos + dataPorSetor[a].emAndamento));
+            processosPorSetorChart.data.labels = sortedSetores;
+            processosPorSetorChart.data.datasets[0].data = sortedSetores.map(setor => dataPorSetor[setor].concluidos);
+            processosPorSetorChart.data.datasets[1].data = sortedSetores.map(setor => dataPorSetor[setor].emAndamento);
+            processosPorSetorChart.update();
+
+            trendChart.data.datasets[0].data = [t1, t2, t3];
+            trendChart.update();
+
+            if (selectedAssunto === 'todos') {
+                const topAssuntosTitle = document.getElementById('top-assuntos-concluidos-title');
+                const topAndamentoTitle = document.getElementById('top-andamento-title');
+                let sliceConcluidos = 5;
+                let sliceAndamento = 10;
+
+                if (selectedSetor === 'todos') {
+                    sliceConcluidos = 15;
+                    sliceAndamento = 15;
+                    topAssuntosTitle.textContent = 'Top 15 Assuntos (Concluídos)';
+                    topAndamentoTitle.textContent = 'Top 15 Assuntos com Processos em Andamento';
+                } else {
+                    topAssuntosTitle.textContent = 'Top 5 Assuntos (Concluídos)';
+                    topAndamentoTitle.textContent = 'Top 10 Assuntos com Processos em Andamento';
+                }
+
+                const dataPorAssunto = filteredData.reduce((acc, item) => {
+                    const totalConcluido = item.t1 + item.t2 + item.t3;
+                    if (totalConcluido > 0) acc[item.assunto] = (acc[item.assunto] || 0) + totalConcluido;
+                    return acc;
+                }, {});
+                const topAssuntos = Object.entries(dataPorAssunto).sort(([,a],[,b]) => b-a).slice(0, sliceConcluidos);
+                topAssuntosChart.data.labels = topAssuntos.map(item => item[0]);
+                topAssuntosChart.data.datasets[0].data = topAssuntos.map(item => item[1]);
+                topAssuntosChart.update();
+
+                const dataAndamento = filteredData.reduce((acc, item) => {
+                    if (item.emAndamento > 0) acc[item.assunto] = (acc[item.assunto] || 0) + item.emAndamento;
+                    return acc;
+                }, {});
+                const topAndamento = Object.entries(dataAndamento).sort(([,a],[,b]) => b-a).slice(0, sliceAndamento);
+                topAndamentoChart.data.labels = topAndamento.map(item => item[0]);
+                topAndamentoChart.data.datasets[0].data = topAndamento.map(item => item[1]);
+                topAndamentoChart.update();
+            } else {
+                const processo = filteredData[0];
+                processoDetalhadoChart.data.datasets[0].data = [processo.t1, processo.t2, processo.t3, processo.emAndamento];
+                processoDetalhadoChart.update();
+
+                const setorDoProcesso = processo.setor;
+                const totalProcessoSelecionado = processo.t1 + processo.t2 + processo.t3 + processo.emAndamento;
+                
+                const totalSetor = processData
+                    .filter(p => p.setor === setorDoProcesso)
+                    .reduce((acc, p) => acc + p.t1 + p.t2 + p.t3 + p.emAndamento, 0);
+                const outrosProcessos = totalSetor - totalProcessoSelecionado;
+                processoVsSetorChart.data.labels = [processo.assunto, `Outros de ${setorDoProcesso}`];
+                processoVsSetorChart.data.datasets[0].data = [totalProcessoSelecionado, outrosProcessos];
+                processoVsSetorChart.update();
+            }
+        }
+    </script>
+</body>
+</html>
+
